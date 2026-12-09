@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThreatScope – Project Documentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#fff7ec;--cream2:#fdeedb;--ink:#2b1d12;--muted:#7d6a58;--line:#f0dfca;--orange:#f97316;--grad:linear-gradient(135deg,#f97316,#fbbf24);}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;font-family:Poppins,sans-serif;background:var(--cream);color:var(--ink);line-height:1.7;font-size:15px}
+h1,h2,h3{font-family:'Space Grotesk',sans-serif;line-height:1.25}
+.layout{display:flex;min-height:100vh}
+aside{width:270px;background:#2b1d12;color:#e7cfae;padding:24px 18px;position:sticky;top:0;height:100vh;overflow-y:auto;flex-shrink:0}
+aside .brand{font-family:'Space Grotesk';font-size:22px;font-weight:700;color:#fff;margin-bottom:4px}
+aside small{color:#c9ac8a;display:block;margin-bottom:22px}
+aside a{display:block;color:#e7cfae;text-decoration:none;padding:7px 12px;border-radius:10px;font-size:13.5px}
+aside a:hover{background:rgba(255,255,255,.08)}
+aside a:focus-visible,.btn:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
+main{flex:1;min-width:0;max-width:980px;padding:0 48px 80px}
+.hero{background:var(--grad);color:#fff;border-radius:0 0 28px 28px;padding:54px 44px;margin:0 -48px 36px}
+.hero h1{font-size:42px;margin:0 0 8px}
+.hero p{margin:0;max-width:620px;font-size:16px;opacity:.95}
+section{margin-bottom:44px}
+h2{font-size:26px;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--line)}
+h3{font-size:18px;margin:26px 0 8px}
+p,li{max-width:76ch}
+code{font-family:ui-monospace,Menlo,monospace;background:var(--cream2);padding:2px 6px;border-radius:6px;font-size:13px}
+pre{background:#2b1d12;color:#fde7c8;padding:16px 18px;border-radius:14px;overflow-x:auto;font-size:13px;line-height:1.6}
+pre code{background:none;padding:0;color:inherit}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:12px 0 18px;font-size:13.5px}
+th{background:var(--cream2);text-align:left;padding:10px 12px;font-weight:600}
+td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+.tw{overflow-x:auto}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps>li{counter-increment:s;position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px 16px 62px;margin-bottom:12px}
+.steps>li::before{content:counter(s);position:absolute;left:16px;top:16px;width:30px;height:30px;border-radius:50%;background:var(--grad);color:#fff;font:700 14px 'Space Grotesk';display:grid;place-items:center}
+.steps>li b{display:block;font-family:'Space Grotesk';font-size:16px;margin-bottom:2px}
+.note{background:#fff;border-left:5px solid var(--orange);padding:12px 16px;border-radius:0 12px 12px 0;margin:14px 0}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600}
+.critical{background:#fee2e2;color:#b91c1c}.high{background:#ffedd5;color:#c2410c}.medium{background:#fef3c7;color:#a16207}.low{background:#dcfce7;color:#15803d}
+.tree{white-space:pre}
+@media(max-width:900px){aside{display:none}main{padding:0 20px 60px}.hero{margin:0 -20px 28px;padding:36px 22px}.hero h1{font-size:30px}}
+@media print{aside{display:none}.hero{background:none;color:#000;padding:0;margin:0}pre{white-space:pre-wrap}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="brand">ThreatScope</div><small>Project documentation</small>
+  <a href="#overview">1. Overview</a>
+  <a href="#architecture">2. Architecture</a>
+  <a href="#setup">3. Setup, step by step</a>
+  <a href="#structure">4. Folder structure</a>
+  <a href="#models">5. Data models</a>
+  <a href="#ingest">6. Log ingestion</a>
+  <a href="#rules">7. Detection rules</a>
+  <a href="#scoring">8. IP threat scoring</a>
+  <a href="#api">9. API reference</a>
+  <a href="#ui">10. Dashboard pages</a>
+  <a href="#workflow">11. Analyst workflow</a>
+  <a href="#config">12. Configuration</a>
+  <a href="#deploy">13. Production build</a>
+  <a href="#troubleshoot">14. Troubleshooting</a>
+  <a href="#extend">15. Extending the project</a>
+</aside>
+<main>
+<div class="hero">
+  <h1>ThreatScope</h1>
+  <p>Cybersecurity analytics dashboard built on the MERN stack. It reads security logs, scores risky IP addresses, raises alerts for suspicious behaviour and tracks incidents through to resolution.</p>
+</div>
+
+<section id="overview">
+<h2>1. Overview</h2>
+<p>ThreatScope helps a security analyst answer four questions from raw authentication and system logs:</p>
+<table><tr><th>Question</th><th>Module</th></tr>
+<tr><td>Who is failing to log in, from where and when?</td><td>Login failure analytics</td></tr>
+<tr><td>Which IP addresses are dangerous?</td><td>IP threat monitoring</td></tr>
+<tr><td>What looks like an attack?</td><td>Suspicious activity detection</td></tr>
+<tr><td>What are we doing about it?</td><td>Security incident reports</td></tr></table>
+<p>Logs come in through file upload (JSON, NDJSON, CSV, SSH <code>auth.log</code>) or a REST endpoint. Every import triggers the detection engine automatically.</p>
+</section>
+
+<section id="architecture">
+<h2>2. Architecture</h2>
+<table><tr><th>Layer</th><th>Technology</th><th>Role</th></tr>
+<tr><td>Database</td><td>MongoDB + Mongoose</td><td>Stores log events, alerts, incidents and the IP blocklist</td></tr>
+<tr><td>API</td><td>Node.js + Express</td><td>Analytics aggregations, detection engine, upload parsing, incident workflow</td></tr>
+<tr><td>Frontend</td><td>React 18 + Vite + Recharts</td><td>Seven pages of charts, tables and forms</td></tr>
+<tr><td>Uploads</td><td>Multer (memory storage, 25 MB limit)</td><td>Receives log files</td></tr></table>
+<pre><code>Log file / API  →  parser.js  →  LogEvent (MongoDB)
+                                      │
+                       detector.js ◄──┘   runs 6 rules after every import
+                           │
+                         Alert  ──►  escalate  ──►  Incident (notes, status, report)
+                           │
+              threatScore.js  → per-IP score  →  block / unblock</code></pre>
+<p>In development the React dev server runs on port 5173 and proxies <code>/api</code> to the Express server on port 5000. In production Express serves the built React files itself.</p>
+</section>
+
+<section id="setup">
+<h2>3. Setup, step by step</h2>
+<p>You need <b>Node.js 18 or newer</b> and a <b>MongoDB</b> server running locally (default <code>mongodb://127.0.0.1:27017</code>). Docker is not required.</p>
+<ol class="steps">
+<li><b>Unzip the project</b>Extract <code>threatscope.zip</code> and open a terminal in the <code>threatscope</code> folder.</li>
+<li><b>Start MongoDB</b>Make sure the MongoDB service is running. Check with <code>mongosh</code>; it should connect without errors.</li>
+<li><b>Install dependencies</b><pre><code>npm run install:all</code></pre>This installs the root, <code>server</code> and <code>client</code> packages.</li>
+<li><b>Check the environment file</b>Open <code>server/.env</code>. The defaults work for a local MongoDB. Change <code>MONGO_URI</code> if yours differs.</li>
+<li><b>Load demo data</b><pre><code>npm run seed</code></pre>Creates about 30 days of normal traffic plus planted attacks, runs detection, and adds two sample incidents and one blocked IP. The command prints how many events and alerts it created. Running it again wipes and recreates everything.</li>
+<li><b>Start the app</b><pre><code>npm run dev</code></pre>The API starts on <code>http://localhost:5000</code> and the dashboard on <code>http://localhost:5173</code>.</li>
+<li><b>Open the dashboard</b>Go to <code>http://localhost:5173</code>. The Overview page should show events, failed logins, alerts and charts.</li>
+<li><b>Try your own logs</b>Open <b>Log Explorer</b> and upload <code>sample-logs/sample.csv</code> or <code>sample-logs/auth.log</code>. New alerts appear under Suspicious Activity.</li>
+</ol>
+</section>
+
+<section id="structure">
+<h2>4. Folder structure</h2>
+<pre class="tree"><code>threatscope/
+├─ package.json              root scripts (install:all, seed, dev, build, start)
+├─ docs/                     this documentation
+├─ sample-logs/              sample.csv, auth.log
+├─ server/
+│  ├─ server.js              Express app, routes, static hosting, Mongo connection
+│  ├─ seed.js                demo data generator
+│  ├─ .env / .env.example    configuration
+│  ├─ models/                LogEvent, Alert, Incident, BlockedIP
+│  ├─ routes/                analytics, logs, alerts, incidents
+│  ├─ services/              detector.js, threatScore.js
+│  └─ utils/parser.js        JSON / NDJSON / CSV / auth.log parser
+└─ client/
+   ├─ vite.config.js         dev server + /api proxy
+   └─ src/
+      ├─ App.jsx             sidebar and routes
+      ├─ api.js              fetch helper and labels
+      ├─ styles.css          cream and orange theme
+      ├─ components/ui.jsx   Badge, Kpi, Card, ScoreBar, PageHead
+      └─ pages/              Dashboard, LoginFailures, IpThreats,
+                             Suspicious, Incidents, IncidentDetail, Logs</code></pre>
+</section>
+
+<section id="models">
+<h2>5. Data models</h2>
+<h3>LogEvent</h3>
+<div class="tw"><table><tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+<tr><td>timestamp</td><td>Date</td><td>Indexed</td></tr>
+<tr><td>ip</td><td>String</td><td>Source address, indexed</td></tr>
+<tr><td>username</td><td>String</td><td>Defaults to <code>unknown</code></td></tr>
+<tr><td>eventType</td><td>Enum</td><td>LOGIN_SUCCESS, LOGIN_FAILURE, PASSWORD_RESET, PRIVILEGE_ESCALATION, FILE_ACCESS, PORT_SCAN, DATA_EXPORT, LOGOUT</td></tr>
+<tr><td>status, country, userAgent, resource, bytes</td><td>Mixed</td><td>Optional context</td></tr></table></div>
+<h3>Alert</h3>
+<p>Fields: <code>rule</code>, <code>title</code>, <code>description</code>, <code>severity</code> (low, medium, high, critical), <code>ip</code>, <code>username</code>, <code>eventCount</code>, <code>firstSeen</code>, <code>lastSeen</code>, <code>incident</code> (reference, null until escalated) and a unique <code>fingerprint</code>. The fingerprint stops the same detection from being saved twice.</p>
+<h3>Incident</h3>
+<p>Fields: <code>ref</code> (auto, like <code>INC-0001</code>), <code>title</code>, <code>summary</code>, <code>severity</code>, <code>status</code> (open, investigating, contained, resolved, false_positive), <code>assignee</code>, <code>ips</code>, <code>usernames</code>, <code>alerts</code>, <code>notes</code> and <code>resolvedAt</code>. Setting the status to resolved or false_positive stamps <code>resolvedAt</code>; moving it back clears it.</p>
+<h3>BlockedIP</h3>
+<p>Fields: <code>ip</code> (unique) and <code>reason</code>. Blocking records the decision in ThreatScope; it does not change your firewall.</p>
+</section>
+
+<section id="ingest">
+<h2>6. Log ingestion</h2>
+<h3>Supported file formats</h3>
+<table><tr><th>Format</th><th>How it is detected</th><th>Example</th></tr>
+<tr><td>JSON array</td><td>File starts with <code>[</code></td><td><code>[{"timestamp":"2026-11-22T01:10:01Z","ip":"1.2.3.4","username":"root","eventType":"LOGIN_FAILURE"}]</code></td></tr>
+<tr><td>NDJSON</td><td>File starts with <code>{</code>, one object per line</td><td>One JSON object per line</td></tr>
+<tr><td>CSV</td><td>Name ends in <code>.csv</code> or header starts with <code>timestamp</code></td><td><code>timestamp,ip,username,eventType,status,country,resource</code></td></tr>
+<tr><td>SSH auth.log</td><td>Anything else</td><td><code>Nov 22 03:12:44 web01 sshd[2211]: Failed password for root from 45.155.205.50 port 51122 ssh2</code></td></tr></table>
+<p>Alternative field names are accepted: <code>event</code> for eventType, <code>user</code> for username, <code>src_ip</code> or <code>source</code> for ip, and <code>time</code> or <code>date</code> for timestamp. Rows with no valid timestamp, IP or event type are skipped. The auth.log parser reads <code>sshd</code> lines only and assumes the current year and UTC.</p>
+<h3>Send events from another system</h3>
+<pre><code>curl -X POST http://localhost:5000/api/logs/ingest \
+  -H "Content-Type: application/json" \
+  -d '{"timestamp":"2026-11-23T02:00:00Z","ip":"45.9.9.9","username":"root","eventType":"LOGIN_FAILURE","country":"Russia"}'</code></pre>
+<p>The body can be a single event or an array. After each upload or ingest call the detection engine runs and the response reports how many events were imported and how many new alerts were created.</p>
+</section>
+
+<section id="rules">
+<h2>7. Detection rules</h2>
+<p>All rules live in <code>server/services/detector.js</code>. Thresholds marked with a name can be changed in <code>server/.env</code>.</p>
+<div class="tw"><table>
+<tr><th>Rule</th><th>Triggers when</th><th>Severity</th></tr>
+<tr><td><b>BRUTE_FORCE</b></td><td>One IP has at least <code>BRUTE_FORCE_THRESHOLD</code> (5) failed logins inside a <code>BRUTE_FORCE_WINDOW_MIN</code> (10 minute) window</td><td><span class="tag high">high</span> <span class="tag critical">critical</span> at 3x the threshold</td></tr>
+<tr><td><b>PASSWORD_SPRAY</b></td><td>One IP fails against at least <code>SPRAY_USER_THRESHOLD</code> (5) different usernames</td><td><span class="tag high">high</span> <span class="tag critical">critical</span> at 10 or more accounts</td></tr>
+<tr><td><b>SUCCESS_AFTER_FAILURES</b></td><td>A login succeeds after 4 or more consecutive failures for the same IP and username</td><td><span class="tag critical">critical</span></td></tr>
+<tr><td><b>OFF_HOURS_ACTIVITY</b></td><td>Privilege escalation or data export between 00:00 and 05:00 UTC</td><td><span class="tag high">high</span> for escalation, <span class="tag medium">medium</span> for export</td></tr>
+<tr><td><b>PORT_SCAN</b></td><td>One IP produces 8 or more PORT_SCAN events</td><td><span class="tag medium">medium</span>, <span class="tag high">high</span> at 25 or more</td></tr>
+<tr><td><b>IMPOSSIBLE_TRAVEL</b></td><td>The same user logs in successfully from two countries less than 60 minutes apart</td><td><span class="tag high">high</span></td></tr>
+</table></div>
+<div class="note"><b>De-duplication.</b> Each alert has a fingerprint (for example rule + IP + hour). Re-running a scan never creates duplicates, so you can scan as often as you like.</div>
+<div class="note"><b>Limits.</b> The rules are simple and threshold-based. The country comes from the log itself; ThreatScope does not look up IP locations. Off-hours uses UTC, not the user's local time.</div>
+</section>
+
+<section id="scoring">
+<h2>8. IP threat scoring</h2>
+<p>Each IP that has failed logins or port scans gets a score from 0 to 100, calculated in <code>server/services/threatScore.js</code>:</p>
+<table><tr><th>Component</th><th>Calculation</th><th>Cap</th></tr>
+<tr><td>Failed logins</td><td>failures x 1.5</td><td>35</td></tr>
+<tr><td>Port scans</td><td>scans x 1.2</td><td>20</td></tr>
+<tr><td>Accounts targeted</td><td>unique usernames x 2</td><td>15</td></tr>
+<tr><td>Alerts</td><td>sum of alert weights: low 5, medium 15, high 30, critical 50</td><td>50</td></tr></table>
+<p>The total is capped at 100. Levels: <span class="tag critical">critical</span> 80 and above, <span class="tag high">high</span> 55 to 79, <span class="tag medium">medium</span> 30 to 54, <span class="tag low">low</span> below 30.</p>
+</section>
+
+<section id="api">
+<h2>9. API reference</h2>
+<p>Base URL: <code>http://localhost:5000/api</code>. Analytics endpoints accept <code>?days=</code> (default 30).</p>
+<div class="tw"><table>
+<tr><th>Method</th><th>Path</th><th>Purpose</th></tr>
+<tr><td>GET</td><td>/health</td><td>API and database status</td></tr>
+<tr><td>GET</td><td>/analytics/overview</td><td>Totals, failure rate, unique IPs, open alerts and incidents</td></tr>
+<tr><td>GET</td><td>/analytics/timeline</td><td>Successes, failures and other events over time (hourly up to 3 days, otherwise daily)</td></tr>
+<tr><td>GET</td><td>/analytics/login-failures</td><td>Failures by user, IP, hour, country and day</td></tr>
+<tr><td>GET</td><td>/analytics/event-types</td><td>Event type distribution</td></tr>
+<tr><td>GET</td><td>/analytics/ip-threats?limit=</td><td>Scored IP list</td></tr>
+<tr><td>GET</td><td>/analytics/ip/:ip</td><td>Events, alerts and summary for one IP</td></tr>
+<tr><td>GET</td><td>/logs</td><td>Search events (<code>type, ip, user, from, to, page, limit</code>)</td></tr>
+<tr><td>POST</td><td>/logs/upload</td><td>Multipart upload, field name <code>file</code></td></tr>
+<tr><td>POST</td><td>/logs/ingest</td><td>JSON event or array</td></tr>
+<tr><td>DELETE</td><td>/logs</td><td>Delete all log events</td></tr>
+<tr><td>GET</td><td>/alerts</td><td>List alerts (<code>severity, rule, unassigned</code>)</td></tr>
+<tr><td>GET</td><td>/alerts/summary</td><td>Counts by severity and rule</td></tr>
+<tr><td>POST</td><td>/alerts/scan</td><td>Run all detection rules now</td></tr>
+<tr><td>POST</td><td>/alerts/escalate</td><td>Body <code>{alertIds, title?, assignee?}</code>; creates an incident</td></tr>
+<tr><td>DELETE</td><td>/alerts/:id</td><td>Delete one alert</td></tr>
+<tr><td>GET / POST</td><td>/alerts/blocklist/all, /alerts/blocklist</td><td>List or add blocked IPs</td></tr>
+<tr><td>DELETE</td><td>/alerts/blocklist/:ip</td><td>Unblock an IP</td></tr>
+<tr><td>GET / POST</td><td>/incidents</td><td>List (<code>status, severity</code>) or create</td></tr>
+<tr><td>GET</td><td>/incidents/stats</td><td>Counts by status and severity, mean time to resolve</td></tr>
+<tr><td>GET / PATCH / DELETE</td><td>/incidents/:id</td><td>Read, update (title, summary, severity, status, assignee) or delete</td></tr>
+<tr><td>POST</td><td>/incidents/:id/notes</td><td>Body <code>{text, author?}</code></td></tr>
+<tr><td>GET</td><td>/incidents/:id/report</td><td>Incident with alerts and related events; add <code>?format=csv</code> for a CSV download</td></tr>
+</table></div>
+<div class="note">The API has no authentication. Add login and access control before exposing it beyond a trusted network.</div>
+</section>
+
+<section id="ui">
+<h2>10. Dashboard pages</h2>
+<table><tr><th>Page</th><th>What you see</th><th>What you can do</th></tr>
+<tr><td><b>Overview</b></td><td>Four KPI cards, authentication activity chart, event type chart, latest alerts, top threat IPs</td><td>Change the time range</td></tr>
+<tr><td><b>Login Failures</b></td><td>Failures per day, by country, by hour, most targeted accounts, top offending IPs</td><td>Change the time range</td></tr>
+<tr><td><b>IP Threats</b></td><td>Scored table with failures, scans, accounts and alert counts</td><td>Open an IP for details, block or unblock it</td></tr>
+<tr><td><b>Suspicious Activity</b></td><td>Severity and rule charts, alert table</td><td>Filter, run a scan, tick alerts and escalate them</td></tr>
+<tr><td><b>Incident Reports</b></td><td>Incident list, total, mean time to resolve, severity chart</td><td>Filter by status, create an incident</td></tr>
+<tr><td><b>Incident detail</b></td><td>Summary, linked alerts, related events, notes</td><td>Change status, severity and assignee, add notes, print or export CSV, delete</td></tr>
+<tr><td><b>Log Explorer</b></td><td>Paged event table</td><td>Filter by type, IP prefix and username; upload logs</td></tr></table>
+</section>
+
+<section id="workflow">
+<h2>11. Analyst workflow, step by step</h2>
+<ol class="steps">
+<li><b>Import logs</b>Upload a file in Log Explorer or send events to <code>/api/logs/ingest</code>.</li>
+<li><b>Review the Overview</b>Look at the failure rate and the number of active alerts. A jump in failures or critical alerts is your cue to dig in.</li>
+<li><b>Inspect login failures</b>Check whether failures cluster in the 00:00 to 05:00 hours or against accounts like <code>admin</code> and <code>root</code>.</li>
+<li><b>Check IP Threats</b>Sort by score. Open the top IPs and read their alerts and recent events.</li>
+<li><b>Triage alerts</b>In Suspicious Activity, filter by severity and read each description. Dismiss false alarms by leaving them alone or deleting them.</li>
+<li><b>Escalate</b>Tick the related alerts and choose <b>Escalate to incident</b>. The incident takes the highest severity among them and collects their IPs and usernames.</li>
+<li><b>Contain</b>Block the attacking IPs in your firewall, then block them in ThreatScope to record the decision.</li>
+<li><b>Investigate and document</b>Move the status to investigating, add notes for each action, and set the assignee.</li>
+<li><b>Close and report</b>Set the status to resolved or false_positive. Use <b>Print / Save PDF</b> or <b>Export CSV</b> for the report.</li>
+</ol>
+</section>
+
+<section id="config">
+<h2>12. Configuration</h2>
+<table><tr><th>Variable</th><th>Default</th><th>Meaning</th></tr>
+<tr><td>PORT</td><td>5000</td><td>API port</td></tr>
+<tr><td>MONGO_URI</td><td>mongodb://127.0.0.1:27017/threatscope</td><td>Database connection string</td></tr>
+<tr><td>BRUTE_FORCE_THRESHOLD</td><td>5</td><td>Failures needed to raise a brute-force alert</td></tr>
+<tr><td>BRUTE_FORCE_WINDOW_MIN</td><td>10</td><td>Window in minutes for the failures</td></tr>
+<tr><td>SPRAY_USER_THRESHOLD</td><td>5</td><td>Distinct usernames needed for a spraying alert</td></tr></table>
+<p>Restart the server after editing <code>.env</code>. Existing alerts keep their old severity; run <code>npm run seed</code> or clear alerts to re-evaluate from scratch.</p>
+</section>
+
+<section id="deploy">
+<h2>13. Production build</h2>
+<ol class="steps">
+<li><b>Build the frontend</b><pre><code>npm run build</code></pre>Creates <code>client/dist</code>.</li>
+<li><b>Set the environment</b>Point <code>MONGO_URI</code> at your production database, for example MongoDB Atlas.</li>
+<li><b>Start the server</b><pre><code>npm start</code></pre>Express serves both the API and the built dashboard at <code>http://localhost:5000</code>.</li>
+<li><b>Secure it</b>Put the app behind HTTPS and add authentication before using it with real logs.</li>
+</ol>
+</section>
+
+<section id="troubleshoot">
+<h2>14. Troubleshooting</h2>
+<table><tr><th>Problem</th><th>Fix</th></tr>
+<tr><td>"MongoDB connection failed" on start</td><td>Start MongoDB and check <code>MONGO_URI</code> in <code>server/.env</code>.</td></tr>
+<tr><td>Dashboard shows an error banner or empty charts</td><td>Confirm the API is running (<code>/api/health</code>) and run <code>npm run seed</code>.</td></tr>
+<tr><td>Port 5000 or 5173 already in use</td><td>Change <code>PORT</code> in <code>.env</code>, and update the proxy target in <code>client/vite.config.js</code> to match.</td></tr>
+<tr><td>Upload says "No valid log events found"</td><td>Check the format in section 6. Each row needs a timestamp, an IP and a recognised event type.</td></tr>
+<tr><td>No alerts after an upload</td><td>The data may be under the thresholds. Lower them in <code>.env</code> or run a scan from Suspicious Activity.</td></tr>
+<tr><td>Upload fails with a size error</td><td>The limit is 25 MB. Split the file or raise the limit in <code>routes/logs.js</code>.</td></tr>
+<tr><td>Large imports are slow</td><td>Detection reads all events on each run. For very large datasets, run it on a schedule instead.</td></tr></table>
+</section>
+
+<section id="extend">
+<h2>15. Extending the project</h2>
+<ul>
+<li><b>New detection rule:</b> add a function in <code>detector.js</code> that returns alert objects with a unique <code>fingerprint</code>, then add it to the list in <code>runDetection()</code> and a label in <code>client/src/api.js</code>.</li>
+<li><b>Authentication:</b> add JWT login and roles (analyst, admin) in Express middleware.</li>
+<li><b>Notifications:</b> send email or Slack messages when a critical alert is created.</li>
+<li><b>IP intelligence:</b> enrich IPs with geolocation or a reputation service.</li>
+<li><b>Scheduling:</b> run detection every few minutes with <code>node-cron</code> instead of only after imports.</li>
+<li><b>Firewall integration:</b> call your firewall API when an IP is blocked.</li>
+</ul>
+</section>
+</main>
+</div>
+</body>
+</html>
